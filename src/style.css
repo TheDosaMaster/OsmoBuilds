@@ -87,11 +87,15 @@
   --z-tooltip:        600;
 
   /* ── Motion ── */
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast:  150ms;
-  --duration-base:  200ms;
-  --duration-slow:  350ms;
+  --ease-out:        cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:     cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-out-quart:  var(--ease-out);
+  --ease-out-expo:   var(--ease-out);
+  --duration-press:  140ms;
+  --duration-fast:   150ms;
+  --duration-base:   200ms;
+  --duration-reveal: 260ms;
+  --duration-slow:   260ms;
 }
 
 /* ── Base ── */
@@ -193,8 +197,9 @@ main {
   text-decoration: none;
   border-radius: var(--radius-md);
   transition:
-    color var(--duration-fast) var(--ease-out-quart),
-    background var(--duration-fast) var(--ease-out-quart);
+    color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
 }
 
 .site-nav a:hover {
@@ -286,10 +291,10 @@ main {
   font-weight: var(--weight-bold);
   text-decoration: none;
   transition:
-    background var(--duration-fast) var(--ease-out-quart),
-    border-color var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart),
-    transform var(--duration-fast) var(--ease-out-quart);
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
 }
 
 .primary-link {
@@ -314,7 +319,7 @@ main {
 
 .primary-link:active,
 .secondary-link:active {
-  transform: scale(0.985);
+  transform: scale(0.97);
 }
 
 .hero-visual {
@@ -329,6 +334,9 @@ main {
   border-radius: var(--radius-2xl);
   background: #0f1118;
   box-shadow: 0 0 0 1px rgb(20 70 160 / 0.28);
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
 }
 
 .tower-glass {
@@ -446,12 +454,11 @@ main {
   border-radius: var(--radius-xl);
   background: var(--surface);
   transition:
-    transform var(--duration-fast) var(--ease-out-quart),
-    border-color var(--duration-fast) var(--ease-out-quart);
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
 }
 
 .instagram-panel:hover {
-  transform: translateY(-2px);
   border-color: var(--primary);
 }
 
@@ -494,13 +501,12 @@ main {
   color: var(--ink);
   text-decoration: none;
   transition:
-    transform var(--duration-fast) var(--ease-out-quart),
-    border-color var(--duration-fast) var(--ease-out-quart);
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
 }
 
 .build-card:hover {
   border-color: var(--primary-dim);
-  transform: translateY(-2px);
 }
 
 .build-card-copy {
@@ -591,6 +597,45 @@ main {
   color: var(--primary-dim);
 }
 
+html.motion-ready .reveal-on-scroll {
+  opacity: 0.72;
+  transform: translateY(14px);
+  transition:
+    opacity var(--duration-reveal) var(--ease-out),
+    transform var(--duration-reveal) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.motion-ready .reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover,
+  .primary-link:hover,
+  .secondary-link:hover,
+  .embed-fallback-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .hero-visual:hover .tower-shell,
+  .instagram-panel:hover,
+  .build-card:hover {
+    transform: translateY(-3px);
+  }
+
+  html.motion-ready .instagram-panel.reveal-on-scroll.is-visible:hover,
+  html.motion-ready .build-card.reveal-on-scroll.is-visible:hover {
+    transform: translateY(-3px);
+  }
+
+  .checkbox-label:hover,
+  .radio-label:hover {
+    transform: translateX(2px);
+  }
+}
+
 .request-intro {
   padding: var(--space-4xl) 0 var(--space-xl);
   border-top: 1px solid var(--surface-border);
@@ -666,9 +711,8 @@ main {
   border-radius: var(--radius-md);
   outline: none;
   transition:
-    border-color var(--duration-fast) var(--ease-out-quart),
-    box-shadow var(--duration-fast) var(--ease-out-quart),
-    background var(--duration-fast) var(--ease-out-quart);
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
 }
 
 .input::placeholder,
@@ -717,8 +761,9 @@ main {
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    border-color var(--duration-fast) var(--ease-out-quart),
-    background var(--duration-fast) var(--ease-out-quart);
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
   user-select: none;
 }
 
@@ -743,8 +788,8 @@ main {
   cursor: pointer;
   position: relative;
   transition:
-    border-color var(--duration-fast) var(--ease-out-quart),
-    background var(--duration-fast) var(--ease-out-quart);
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
 }
 
 .checkbox-label input[type="checkbox"]:checked {
@@ -791,8 +836,9 @@ main {
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    border-color var(--duration-fast) var(--ease-out-quart),
-    background var(--duration-fast) var(--ease-out-quart);
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
   user-select: none;
 }
 
@@ -817,8 +863,8 @@ main {
   cursor: pointer;
   position: relative;
   transition:
-    border-color var(--duration-fast) var(--ease-out-quart),
-    background var(--duration-fast) var(--ease-out-quart);
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
 }
 
 .radio-label input[type="radio"]:checked {
@@ -865,7 +911,7 @@ main {
   border: none;
   border-bottom: 1px solid var(--surface-border);
   outline: none;
-  transition: border-color var(--duration-fast) var(--ease-out-quart);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 .other-input:focus {
@@ -910,18 +956,16 @@ main {
   border-radius: var(--radius-lg);
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-out-quart),
-    transform var(--duration-fast) var(--ease-out-quart),
-    box-shadow var(--duration-fast) var(--ease-out-quart);
+    background var(--duration-fast) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
 }
 
 .submit-btn:hover:not(:disabled) {
   background: var(--primary-hover);
-  box-shadow: 0 0 2rem var(--primary-glow);
 }
 
 .submit-btn:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.97);
 }
 
 .submit-btn:disabled {
@@ -964,7 +1008,22 @@ main {
   border-radius: var(--radius-lg);
   z-index: var(--z-toast);
   max-width: 24rem;
-  animation: slide-in var(--duration-slow) var(--ease-out-expo);
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.toast.is-exiting {
+  opacity: 0;
+  transform: translateX(100%);
+  transition-duration: 180ms;
 }
 
 .toast.toast-success {
@@ -1007,17 +1066,6 @@ main {
   margin-top: var(--space-xs);
 }
 
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(2rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 /* ── Error message ── */
 .field-error {
   font-size: var(--text-xs);
@@ -1057,7 +1105,7 @@ main {
 .site-footer a {
   color: var(--primary-dim);
   text-decoration: none;
-  transition: color var(--duration-fast) var(--ease-out-quart);
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .site-footer a:hover {
@@ -1074,17 +1122,6 @@ main {
 ::selection {
   background: rgb(20 70 160 / 0.36);
   color: var(--ink);
-}
-
-/* ── Reduced Motion ── */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
 /* ── Responsive ── */
@@ -1257,5 +1294,31 @@ main {
     left: var(--space-md);
     right: var(--space-md);
     max-width: none;
+  }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ready .reveal-on-scroll,
+  html.motion-ready .reveal-on-scroll.is-visible,
+  .toast,
+  .toast.is-exiting,
+  .site-nav a,
+  .primary-link,
+  .secondary-link,
+  .submit-btn,
+  .instagram-panel,
+  .build-card,
+  .checkbox-label,
+  .radio-label,
+  .embed-fallback-link,
+  .tower-shell {
+    transform: none !important;
+    transition-property: opacity, color, background, border-color !important;
+    transition-duration: 120ms !important;
+  }
+
+  .spinner {
+    animation-duration: 1.2s;
   }
 }

@@ -107,7 +107,7 @@ function render(): void {
     <main id="top">
       <section class="hero-section" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="hero-kicker">Black / cobalt / platinum custom PCs</p>
+          <p class="hero-kicker">custom PCs</p>
           <h1 id="hero-title">osmo<span>builds</span></h1>
           <p class="hero-subtitle">Custom gaming, school, streaming, and workstation PCs with clear quoting and clean assembly.</p>
           <div class="hero-actions">
@@ -146,7 +146,7 @@ function render(): void {
       <section class="past-builds-section" id="past-builds" aria-labelledby="past-builds-title">
         <div class="stacked-section-header">
           <h2 id="past-builds-title">Past builds from Instagram</h2>
-          <p>Recent OsmoBuilds posts shown as dark, in-page previews. If Instagram blocks a preview, each card still includes the original post.</p>
+          
         </div>
         <div class="build-showcase-grid">
           ${pastBuilds.map(build => `
@@ -419,6 +419,7 @@ function render(): void {
 
   bindEvents();
   loadInstagramEmbeds();
+  setupScrollAnimations();
 }
 
 function loadInstagramEmbeds(): void {
@@ -440,6 +441,52 @@ function loadInstagramEmbeds(): void {
   script.src = 'https://www.instagram.com/embed.js';
   script.addEventListener('load', processEmbeds, { once: true });
   document.body.appendChild(script);
+}
+
+function setupScrollAnimations(): void {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+  const revealTargets = Array.from(document.querySelectorAll<HTMLElement>([
+    '.purpose-section',
+    '.instagram-panel',
+    '.past-builds-section .stacked-section-header',
+    '.build-card',
+    '.request-intro',
+    '.form-section',
+    '.pcpartpicker-list-panel',
+    '.submit-section',
+  ].join(',')));
+
+  if (revealTargets.length === 0) return;
+
+  revealTargets.forEach((target, index) => {
+    target.classList.add('reveal-on-scroll');
+    target.style.setProperty('--reveal-delay', `${Math.min((index % 4) * 45, 135)}ms`);
+  });
+
+  document.documentElement.classList.add('motion-ready');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+
+      const target = entry.target as HTMLElement;
+      const revealDelay = Number.parseFloat(target.style.getPropertyValue('--reveal-delay')) || 0;
+
+      target.classList.add('is-visible');
+      window.setTimeout(() => {
+        target.style.removeProperty('--reveal-delay');
+      }, 320 + revealDelay);
+
+      observer.unobserve(target);
+    });
+  }, {
+    rootMargin: '0px 0px -8% 0px',
+    threshold: 0.14,
+  });
+
+  revealTargets.forEach(target => observer.observe(target));
 }
 
 function bindEvents(): void {
@@ -695,10 +742,8 @@ function showToast(type: 'success' | 'error', title: string, message: string): v
   document.body.appendChild(toast);
 
   setTimeout(() => {
-    toast.style.transition = 'opacity 300ms ease, transform 300ms ease';
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateX(2rem)';
-    setTimeout(() => toast.remove(), 300);
+    toast.classList.add('is-exiting');
+    setTimeout(() => toast.remove(), 180);
   }, 6000);
 }
 
