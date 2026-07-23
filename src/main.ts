@@ -15,6 +15,9 @@ const icons = {
 };
 
 const instagramUrl = 'https://www.instagram.com/osmobuilds/?hl=en';
+const contactEmail = 'osmoprebuilts@gmail.com';
+const contactPhone = '925 394 8715';
+const contactPhoneHref = 'tel:+19253948715';
 
 const pastBuilds = [
   {
@@ -99,6 +102,7 @@ function render(): void {
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#past-builds">Past Builds</a>
+        <a href="#contact">Contact</a>
         <a href="${instagramUrl}" target="_blank" rel="noreferrer">Instagram</a>
         <a class="nav-cta" href="#build-request">Start a Build</a>
       </nav>
@@ -411,9 +415,13 @@ function render(): void {
       </div>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" id="contact">
       <p>&copy; ${new Date().getFullYear()} OsmoBuilds. All rights reserved.</p>
-      <a href="${instagramUrl}" target="_blank" rel="noreferrer">@osmobuilds on Instagram</a>
+      <div class="footer-contact" aria-label="Contact information">
+        <a href="mailto:${contactEmail}">${contactEmail}</a>
+        <a href="${contactPhoneHref}">${contactPhone}</a>
+        <a href="${instagramUrl}" target="_blank" rel="noreferrer">@osmobuilds on Instagram</a>
+      </div>
     </footer>
   `;
 
@@ -715,7 +723,7 @@ async function handleSubmit(e: Event): Promise<void> {
     showToast('success', 'Build request submitted!', 'Your request was saved. I will review the details and follow up with a quote.');
   } catch (err) {
     console.error('Failed to submit build request:', err);
-    showToast('error', 'Submission failed', 'Please try again or email osmoprebuilts@gmail.com directly.');
+    showToast('error', 'Submission failed', `Please try again or contact ${contactEmail} / ${contactPhone} directly.`);
   } finally {
     isSubmitting = false;
     btn.disabled = false;

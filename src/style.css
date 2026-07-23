@@ -1102,6 +1102,14 @@ html.motion-ready .reveal-on-scroll.is-visible {
   color: var(--ink-muted);
 }
 
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm) var(--space-lg);
+  margin-top: var(--space-sm);
+}
+
 .site-footer a {
   color: var(--primary-dim);
   text-decoration: none;
