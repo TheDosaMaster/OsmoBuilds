@@ -1,0 +1,533 @@
+import './style.css';
+
+const icons = {
+  cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="15" x2="23" y2="15"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="15" x2="4" y2="15"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  alert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="17"/></svg>`,
+  message: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+};
+
+interface FormState {
+  name: string;
+  contact: string;
+  budget: string;
+  pcPartPickerListUrl: string;
+  pcPartPickerListNotes: string;
+  useCases: string[];
+  useCaseOther: string;
+  os: string;
+  osOther: string;
+  linuxDistro: string;
+  rgbPreferred: string;
+  caseColor: string;
+  specialRequests: string;
+  questions: string;
+  howHeard: string;
+  howHeardOther: string;
+}
+
+const state: FormState = {
+  name: '',
+  contact: '',
+  budget: '',
+  pcPartPickerListUrl: '',
+  pcPartPickerListNotes: '',
+  useCases: [],
+  useCaseOther: '',
+  os: '',
+  osOther: '',
+  linuxDistro: '',
+  rgbPreferred: '',
+  caseColor: '',
+  specialRequests: '',
+  questions: '',
+  howHeard: '',
+  howHeardOther: '',
+};
+
+let isSubmitting = false;
+
+function render(): void {
+  const app = document.getElementById('app')!;
+
+  app.innerHTML = `
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="logo-mark">
+        <span class="logo-icon">${icons.monitor}</span>
+        <h1 class="logo-text">Osmo<span>Builds</span></h1>
+      </div>
+      <p class="site-tagline">Custom PC Configurator</p>
+    </header>
+
+    <main class="page-wrapper">
+      <form id="build-form" novalidate>
+
+        <!-- Section: Your Info -->
+        <section class="form-section" aria-labelledby="section-info">
+          <div class="section-header">
+            <span class="section-icon">${icons.user}</span>
+            <h2 class="section-title" id="section-info">Your Information</h2>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="field-name">
+              Name <span class="required">*</span>
+            </label>
+            <input class="input" type="text" id="field-name" placeholder="Your full name" autocomplete="name" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="field-contact">
+              Phone Number / Email <span class="required">*</span>
+            </label>
+            <input class="input" type="text" id="field-contact" placeholder="Your phone number or email" autocomplete="email tel" required />
+            <span class="field-hint">Choose whichever you prefer for communication</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="field-budget">
+              Budget
+            </label>
+            <input class="input" type="text" id="field-budget" placeholder="e.g. $1,200" />
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section: PC Configuration -->
+        <section class="form-section" aria-labelledby="section-parts">
+          <div class="section-header">
+            <span class="section-icon">${icons.cpu}</span>
+            <h2 class="section-title" id="section-parts">PCPartPicker List</h2>
+          </div>
+
+          <div class="pcpartpicker-list-panel">
+            <div class="field-group">
+              <label class="field-label" for="field-pcpartpicker-url">
+                PCPartPicker List Link <span class="required">*</span>
+              </label>
+              <input
+                class="input"
+                type="url"
+                id="field-pcpartpicker-url"
+                placeholder="https://pcpartpicker.com/list/..."
+                autocomplete="url"
+              />
+              <span class="field-hint">Share the public list URL so I can verify current prices and compatibility manually.</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="field-pcpartpicker-notes">
+                Paste list or component notes
+              </label>
+              <textarea
+                class="textarea textarea-tall"
+                id="field-pcpartpicker-notes"
+                placeholder="Paste your PCPartPicker parts list here if you do not have a link, or add any swaps you are considering..."
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section: Build Preferences -->
+        <section class="form-section" aria-labelledby="section-prefs">
+          <div class="section-header">
+            <span class="section-icon">${icons.settings}</span>
+            <h2 class="section-title" id="section-prefs">Build Preferences</h2>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              What are you going to use this PC for? <span class="required">*</span>
+            </label>
+            <div class="checkbox-group" id="use-case-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="Gaming" />
+                <span class="checkbox-text">Gaming</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="General Use" />
+                <span class="checkbox-text">General Use</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="3D Rendering" />
+                <span class="checkbox-text">3D Rendering</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="Streaming" />
+                <span class="checkbox-text">Streaming</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="Schoolwork" />
+                <span class="checkbox-text">Schoolwork</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="Other" />
+                <div class="other-input-wrapper">
+                  <span class="checkbox-text">Other:</span>
+                  <input class="other-input" type="text" id="use-case-other" placeholder="Specify…" aria-label="Other use case" />
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              Operating System <span class="required">*</span>
+            </label>
+            <div class="radio-group" id="os-group">
+              <label class="radio-label">
+                <input type="radio" name="os" value="Windows 11" />
+                <span class="radio-text">Windows 11</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="os" value="Linux Distro" />
+                <span class="radio-text">Linux Distro (Arch, Bazzite, etc)</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="os" value="Other" />
+                <div class="other-input-wrapper">
+                  <span class="radio-text">Other:</span>
+                  <input class="other-input" type="text" id="os-other" placeholder="Specify…" aria-label="Other operating system" />
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group" id="linux-distro-group" style="display: none;">
+            <label class="field-label" for="field-linux-distro">
+              If you chose Linux, which distro?
+            </label>
+            <input class="input" type="text" id="field-linux-distro" placeholder="e.g. Arch, Ubuntu, Bazzite…" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              Is RGB preferred?
+            </label>
+            <div class="radio-group" id="rgb-group">
+              <label class="radio-label">
+                <input type="radio" name="rgb" value="Yes" />
+                <span class="radio-text">Yes</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="rgb" value="No" />
+                <span class="radio-text">No</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              Do you want a white or black case?
+            </label>
+            <div class="radio-group" id="case-color-group">
+              <label class="radio-label">
+                <input type="radio" name="caseColor" value="White" />
+                <span class="radio-text">White</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="caseColor" value="Black" />
+                <span class="radio-text">Black</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section: Additional Info -->
+        <section class="form-section" aria-labelledby="section-extra">
+          <div class="section-header">
+            <span class="section-icon">${icons.message}</span>
+            <h2 class="section-title" id="section-extra">Additional Details</h2>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="field-special">
+              Special Requests
+            </label>
+            <textarea class="textarea" id="field-special" placeholder="Any specific requirements, color schemes, cable management preferences…"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="field-questions">
+              Any more Questions?
+            </label>
+            <textarea class="textarea" id="field-questions" placeholder="Ask us anything about the build process…"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              How did you hear about me?
+            </label>
+            <div class="radio-group" id="how-heard-group">
+              <label class="radio-label">
+                <input type="radio" name="howHeard" value="Facebook Marketplace" />
+                <span class="radio-text">Facebook Marketplace</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="howHeard" value="Word of Mouth" />
+                <span class="radio-text">Word of Mouth</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="howHeard" value="Other" />
+                <div class="other-input-wrapper">
+                  <span class="radio-text">Other:</span>
+                  <input class="other-input" type="text" id="how-heard-other" placeholder="Specify…" aria-label="Other source" />
+                </div>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Submit -->
+        <div class="submit-section">
+          <button type="submit" class="submit-btn" id="submit-btn">
+            <span class="btn-icon">${icons.send}</span>
+            Submit Build Request
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; ${new Date().getFullYear()} Osmo Builds. All rights reserved.</p>
+    </footer>
+  `;
+
+  bindEvents();
+}
+
+function bindEvents(): void {
+  const form = document.getElementById('build-form') as HTMLFormElement;
+
+  bindInput('field-name', v => { state.name = v; });
+  bindInput('field-contact', v => { state.contact = v; });
+  bindInput('field-budget', v => { state.budget = v; });
+  bindInput('field-pcpartpicker-url', v => { state.pcPartPickerListUrl = v; });
+  bindInput('field-pcpartpicker-notes', v => { state.pcPartPickerListNotes = v; });
+  bindInput('field-special', v => { state.specialRequests = v; });
+  bindInput('field-questions', v => { state.questions = v; });
+  bindInput('field-linux-distro', v => { state.linuxDistro = v; });
+  bindInput('use-case-other', v => { state.useCaseOther = v; });
+  bindInput('os-other', v => { state.osOther = v; });
+  bindInput('how-heard-other', v => { state.howHeardOther = v; });
+
+  const useCaseGroup = document.getElementById('use-case-group')!;
+  useCaseGroup.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const checked = useCaseGroup.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked');
+      state.useCases = Array.from(checked).map(c => c.value);
+    });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('input[name="os"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      state.os = radio.value;
+      const linuxGroup = document.getElementById('linux-distro-group')!;
+      linuxGroup.style.display = radio.value === 'Linux Distro' ? '' : 'none';
+    });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('input[name="rgb"]').forEach(radio => {
+    radio.addEventListener('change', () => { state.rgbPreferred = radio.value; });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('input[name="caseColor"]').forEach(radio => {
+    radio.addEventListener('change', () => { state.caseColor = radio.value; });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('input[name="howHeard"]').forEach(radio => {
+    radio.addEventListener('change', () => { state.howHeard = radio.value; });
+  });
+
+  form.addEventListener('submit', handleSubmit);
+}
+
+function bindInput(id: string, setter: (val: string) => void): void {
+  const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+  if (el) {
+    el.addEventListener('input', () => setter(el.value));
+  }
+}
+
+function validateForm(): string[] {
+  const errors: string[] = [];
+
+  if (!state.name.trim()) errors.push('Name is required');
+  if (!state.contact.trim()) errors.push('Phone number or email is required');
+  if (!state.pcPartPickerListUrl.trim() && !state.pcPartPickerListNotes.trim()) {
+    errors.push('Please add a PCPartPicker list link or paste your parts list');
+  }
+  if (state.useCases.length === 0) errors.push('Please select at least one use case');
+  if (!state.os) errors.push('Please select an operating system');
+
+  return errors;
+}
+
+function showFieldError(fieldId: string, message: string): void {
+  const field = document.getElementById(fieldId);
+  if (!field) return;
+
+  field.classList.add('has-error');
+
+  const existing = field.parentElement?.querySelector('.field-error');
+  if (existing) existing.remove();
+
+  const errorEl = document.createElement('div');
+  errorEl.className = 'field-error';
+  errorEl.innerHTML = `<span class="field-error-icon">${icons.alert}</span> ${message}`;
+  field.parentElement?.appendChild(errorEl);
+}
+
+function clearErrors(): void {
+  document.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
+  document.querySelectorAll('.field-error').forEach(el => el.remove());
+}
+
+function buildEmailBody(): string {
+  const useCases = state.useCases.map(u => u === 'Other' ? `Other: ${state.useCaseOther}` : u).join(', ');
+  const os = state.os === 'Other' ? `Other: ${state.osOther}` : state.os;
+  const howHeard = state.howHeard === 'Other' ? `Other: ${state.howHeardOther}` : state.howHeard;
+
+  let body = `NEW PC BUILD REQUEST\n`;
+  body += `${'='.repeat(40)}\n\n`;
+  body += `CUSTOMER INFORMATION\n`;
+  body += `${'─'.repeat(30)}\n`;
+  body += `Name: ${state.name}\n`;
+  body += `Contact: ${state.contact}\n`;
+  if (state.budget) body += `Budget: ${state.budget}\n`;
+  body += `\n`;
+
+  body += `PCPARTPICKER LIST\n`;
+  body += `${'─'.repeat(30)}\n`;
+  if (state.pcPartPickerListUrl) {
+    body += `List Link: ${state.pcPartPickerListUrl}\n`;
+  }
+  if (state.pcPartPickerListNotes) {
+    body += `\nPasted List / Notes:\n${state.pcPartPickerListNotes}\n`;
+  }
+  body += `\n`;
+
+  if (state.budget) {
+    body += `QUOTE NOTE\n`;
+    body += `${'─'.repeat(30)}\n`;
+    body += `Please verify current prices and keep the final quote near the listed budget when possible.\n`;
+    body += `\n`;
+  }
+
+  body += `BUILD PREFERENCES\n`;
+  body += `${'─'.repeat(30)}\n`;
+  body += `Use Cases: ${useCases}\n`;
+  body += `Operating System: ${os}\n`;
+  if (state.linuxDistro) body += `Linux Distro: ${state.linuxDistro}\n`;
+  if (state.rgbPreferred) body += `RGB Preferred: ${state.rgbPreferred}\n`;
+  if (state.caseColor) body += `Case Color: ${state.caseColor}\n`;
+  body += `\n`;
+
+  if (state.specialRequests) {
+    body += `SPECIAL REQUESTS\n`;
+    body += `${'─'.repeat(30)}\n`;
+    body += `${state.specialRequests}\n\n`;
+  }
+
+  if (state.questions) {
+    body += `QUESTIONS\n`;
+    body += `${'─'.repeat(30)}\n`;
+    body += `${state.questions}\n\n`;
+  }
+
+  if (howHeard) {
+    body += `HOW THEY HEARD ABOUT US\n`;
+    body += `${'─'.repeat(30)}\n`;
+    body += `${howHeard}\n`;
+  }
+
+  return body;
+}
+
+async function handleSubmit(e: Event): Promise<void> {
+  e.preventDefault();
+  if (isSubmitting) return;
+
+  clearErrors();
+
+  const errors = validateForm();
+  if (errors.length > 0) {
+    if (!state.name.trim()) showFieldError('field-name', 'Name is required');
+    if (!state.contact.trim()) showFieldError('field-contact', 'Phone number or email is required');
+    if (!state.pcPartPickerListUrl.trim() && !state.pcPartPickerListNotes.trim()) {
+      showFieldError('field-pcpartpicker-url', 'Add a PCPartPicker list link or paste your parts list');
+    }
+
+    showToast('error', 'Please fix the errors', errors.join('. '));
+    return;
+  }
+
+  isSubmitting = true;
+  const btn = document.getElementById('submit-btn') as HTMLButtonElement;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Sending…`;
+
+  const emailBody = buildEmailBody();
+  const subject = `New PC Build Request from ${state.name}`;
+
+  try {
+    const mailtoLink = `mailto:osmoprebuilts@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+    window.location.href = mailtoLink;
+
+    await new Promise(resolve => setTimeout(resolve, 800));
+
+    showToast('success', 'Build request prepared!', 'Your email client should have opened with the order details. If it didn\'t, please copy the details and email osmoprebuilts@gmail.com directly.');
+  } catch {
+    showToast('error', 'Something went wrong', 'Please try again or email osmoprebuilts@gmail.com directly.');
+  } finally {
+    isSubmitting = false;
+    btn.disabled = false;
+    btn.innerHTML = `<span class="btn-icon">${icons.send}</span> Submit Build Request`;
+  }
+}
+
+function showToast(type: 'success' | 'error', title: string, message: string): void {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.setAttribute('role', 'alert');
+  toast.innerHTML = `
+    <div class="toast-content">
+      <span class="toast-icon">${type === 'success' ? icons.check : icons.alert}</span>
+      <div>
+        <div class="toast-message">${title}</div>
+        <div class="toast-sub">${message}</div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.transition = 'opacity 300ms ease, transform 300ms ease';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(2rem)';
+    setTimeout(() => toast.remove(), 300);
+  }, 6000);
+}
+
+function init(): void {
+  render();
+}
+
+init();
