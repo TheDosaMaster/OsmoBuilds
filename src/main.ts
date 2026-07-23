@@ -18,24 +18,30 @@ const instagramUrl = 'https://www.instagram.com/osmobuilds/?hl=en';
 
 const pastBuilds = [
   {
-    name: 'Performance RGB Tower',
-    tag: 'Gaming',
-    description: 'High-airflow build with a clean glass-panel presentation and tuned cable routing.',
-    tone: 'amber',
+    name: 'Blue airflow build',
+    tag: 'Instagram preview',
+    description: 'A direct in-page look at the OsmoBuilds feed.',
+    url: 'https://www.instagram.com/p/DbH8OMOlAiE/',
+    tone: 'blue',
   },
   {
-    name: 'Minimal White Setup',
-    tag: 'Clean',
-    description: 'Bright case styling, balanced component choices, and a desk-ready finish.',
-    tone: 'violet',
-  },
-  {
-    name: 'Budget-Focused Rig',
-    tag: 'Value',
-    description: 'A practical parts list shaped around smooth everyday gaming and future upgrades.',
-    tone: 'green',
+    name: 'Recent custom build',
+    tag: 'Instagram preview',
+    description: 'A direct in-page look at the OsmoBuilds feed.',
+    url: 'https://www.instagram.com/p/DbH7gRgFHu6/',
+    tone: 'platinum',
   },
 ];
+
+declare global {
+  interface Window {
+    instgrm?: {
+      Embeds?: {
+        process: () => void;
+      };
+    };
+  }
+}
 
 interface FormState {
   name: string;
@@ -101,9 +107,9 @@ function render(): void {
     <main id="top">
       <section class="hero-section" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="hero-kicker">Custom PCs built for real setups</p>
+          <p class="hero-kicker">Black / cobalt / platinum custom PCs</p>
           <h1 id="hero-title">osmo<span>builds</span></h1>
-          <p class="hero-subtitle">Purpose-built gaming, school, streaming, and workstation PCs with clear quoting and clean assembly.</p>
+          <p class="hero-subtitle">Custom gaming, school, streaming, and workstation PCs with clear quoting and clean assembly.</p>
           <div class="hero-actions">
             <a class="primary-link" href="#build-request">Request a build</a>
             <a class="secondary-link" href="${instagramUrl}" target="_blank" rel="noreferrer">View Instagram</a>
@@ -128,7 +134,7 @@ function render(): void {
       <section class="purpose-section" aria-labelledby="purpose-title">
         <div>
           <h2 id="purpose-title">Built around your budget, games, and workspace.</h2>
-          <p>OsmoBuilds helps you turn a rough idea, PCPartPicker list, or target budget into a finished custom PC. Send the details, get a reviewed quote, then tune parts before anything is built.</p>
+          <p>OsmoBuilds turns a rough idea, PCPartPicker list, or target budget into a finished custom PC. Send the details, get a reviewed quote, then tune parts before anything is built.</p>
         </div>
         <a class="instagram-panel" href="${instagramUrl}" target="_blank" rel="noreferrer">
           <span>Follow the build log</span>
@@ -140,22 +146,26 @@ function render(): void {
       <section class="past-builds-section" id="past-builds" aria-labelledby="past-builds-title">
         <div class="stacked-section-header">
           <h2 id="past-builds-title">Past builds from Instagram</h2>
-          <p>A few build styles showcased from the OsmoBuilds feed. Open Instagram for the full photos, reels, and latest posts.</p>
+          <p>Recent OsmoBuilds posts shown as dark, in-page previews. If Instagram blocks a preview, each card still includes the original post.</p>
         </div>
         <div class="build-showcase-grid">
           ${pastBuilds.map(build => `
             <article class="build-card build-card-${build.tone}">
-              <div class="build-card-visual" aria-hidden="true">
-                <span class="case-window"></span>
-                <span class="case-fan case-fan-top"></span>
-                <span class="case-fan case-fan-bottom"></span>
-                <span class="case-gpu"></span>
-              </div>
               <div class="build-card-copy">
                 <span>${build.tag}</span>
                 <h3>${build.name}</h3>
                 <p>${build.description}</p>
               </div>
+              <div class="instagram-embed-shell">
+                <blockquote
+                  class="instagram-media"
+                  data-instgrm-permalink="${build.url}"
+                  data-instgrm-version="14"
+                >
+                  <a href="${build.url}" target="_blank" rel="noreferrer">Open this OsmoBuilds post on Instagram</a>
+                </blockquote>
+              </div>
+              <a class="embed-fallback-link" href="${build.url}" target="_blank" rel="noreferrer">Open on Instagram</a>
             </article>
           `).join('')}
         </div>
@@ -408,6 +418,28 @@ function render(): void {
   `;
 
   bindEvents();
+  loadInstagramEmbeds();
+}
+
+function loadInstagramEmbeds(): void {
+  const processEmbeds = () => window.instgrm?.Embeds?.process();
+
+  if (window.instgrm?.Embeds) {
+    processEmbeds();
+    return;
+  }
+
+  const existingScript = document.querySelector<HTMLScriptElement>('script[src="https://www.instagram.com/embed.js"]');
+  if (existingScript) {
+    existingScript.addEventListener('load', processEmbeds, { once: true });
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.instagram.com/embed.js';
+  script.addEventListener('load', processEmbeds, { once: true });
+  document.body.appendChild(script);
 }
 
 function bindEvents(): void {
