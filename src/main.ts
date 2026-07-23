@@ -14,6 +14,29 @@ const icons = {
   chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
 };
 
+const instagramUrl = 'https://www.instagram.com/osmobuilds/?hl=en';
+
+const pastBuilds = [
+  {
+    name: 'Performance RGB Tower',
+    tag: 'Gaming',
+    description: 'High-airflow build with a clean glass-panel presentation and tuned cable routing.',
+    tone: 'amber',
+  },
+  {
+    name: 'Minimal White Setup',
+    tag: 'Clean',
+    description: 'Bright case styling, balanced component choices, and a desk-ready finish.',
+    tone: 'violet',
+  },
+  {
+    name: 'Budget-Focused Rig',
+    tag: 'Value',
+    description: 'A practical parts list shaped around smooth everyday gaming and future upgrades.',
+    tone: 'green',
+  },
+];
+
 interface FormState {
   name: string;
   contact: string;
@@ -54,6 +77,9 @@ const state: FormState = {
 
 let isSubmitting = false;
 
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
 function render(): void {
   const app = document.getElementById('app')!;
 
@@ -61,15 +87,87 @@ function render(): void {
     <div class="ambient-glow" aria-hidden="true"></div>
 
     <header class="site-header">
-      <div class="logo-mark">
+      <a class="logo-mark" href="#top" aria-label="OsmoBuilds home">
         <span class="logo-icon">${icons.monitor}</span>
-        <h1 class="logo-text">Osmo<span>Builds</span></h1>
-      </div>
-      <p class="site-tagline">Custom PC Configurator</p>
+        <span class="logo-text">osmo<span>builds</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#past-builds">Past Builds</a>
+        <a href="${instagramUrl}" target="_blank" rel="noreferrer">Instagram</a>
+        <a class="nav-cta" href="#build-request">Start a Build</a>
+      </nav>
     </header>
 
-    <main class="page-wrapper">
-      <form id="build-form" novalidate>
+    <main id="top">
+      <section class="hero-section" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-kicker">Custom PCs built for real setups</p>
+          <h1 id="hero-title">osmo<span>builds</span></h1>
+          <p class="hero-subtitle">Purpose-built gaming, school, streaming, and workstation PCs with clear quoting and clean assembly.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#build-request">Request a build</a>
+            <a class="secondary-link" href="${instagramUrl}" target="_blank" rel="noreferrer">View Instagram</a>
+          </div>
+        </div>
+        <div class="hero-visual" aria-label="Stylized custom PC tower">
+          <div class="tower-shell">
+            <div class="tower-glass">
+              <span class="fan fan-one"></span>
+              <span class="fan fan-two"></span>
+              <span class="gpu-line"></span>
+              <span class="cable-arc"></span>
+            </div>
+          </div>
+          <div class="hero-spec-strip">
+            <span>Builds</span>
+            <strong>Gaming / Work / School</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="purpose-section" aria-labelledby="purpose-title">
+        <div>
+          <h2 id="purpose-title">Built around your budget, games, and workspace.</h2>
+          <p>OsmoBuilds helps you turn a rough idea, PCPartPicker list, or target budget into a finished custom PC. Send the details, get a reviewed quote, then tune parts before anything is built.</p>
+        </div>
+        <a class="instagram-panel" href="${instagramUrl}" target="_blank" rel="noreferrer">
+          <span>Follow the build log</span>
+          <strong>@osmobuilds</strong>
+          <small>Past builds, current projects, and finished setups on Instagram.</small>
+        </a>
+      </section>
+
+      <section class="past-builds-section" id="past-builds" aria-labelledby="past-builds-title">
+        <div class="stacked-section-header">
+          <h2 id="past-builds-title">Past builds from Instagram</h2>
+          <p>A few build styles showcased from the OsmoBuilds feed. Open Instagram for the full photos, reels, and latest posts.</p>
+        </div>
+        <div class="build-showcase-grid">
+          ${pastBuilds.map(build => `
+            <article class="build-card build-card-${build.tone}">
+              <div class="build-card-visual" aria-hidden="true">
+                <span class="case-window"></span>
+                <span class="case-fan case-fan-top"></span>
+                <span class="case-fan case-fan-bottom"></span>
+                <span class="case-gpu"></span>
+              </div>
+              <div class="build-card-copy">
+                <span>${build.tag}</span>
+                <h3>${build.name}</h3>
+                <p>${build.description}</p>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="request-intro" aria-labelledby="request-intro-title">
+        <h2 id="request-intro-title">Start with whatever you have.</h2>
+        <p>A budget, a game list, a PCPartPicker link, or just a vibe is enough to begin.</p>
+      </section>
+
+      <div class="page-wrapper" id="build-request">
+        <form id="build-form" novalidate>
 
         <!-- Section: Your Info -->
         <section class="form-section" aria-labelledby="section-info">
@@ -113,7 +211,7 @@ function render(): void {
           <div class="pcpartpicker-list-panel">
             <div class="field-group">
               <label class="field-label" for="field-pcpartpicker-url">
-                PCPartPicker List Link <span class="required">*</span>
+                PCPartPicker List Link
               </label>
               <input
                 class="input"
@@ -122,7 +220,7 @@ function render(): void {
                 placeholder="https://pcpartpicker.com/list/..."
                 autocomplete="url"
               />
-              <span class="field-hint">Share the public list URL so I can verify current prices and compatibility manually.</span>
+              <span class="field-hint">Optional. Share a public list URL if you already have one.</span>
             </div>
 
             <div class="field-group">
@@ -132,7 +230,7 @@ function render(): void {
               <textarea
                 class="textarea textarea-tall"
                 id="field-pcpartpicker-notes"
-                placeholder="Paste your PCPartPicker parts list here if you do not have a link, or add any swaps you are considering..."
+                placeholder="Optional: paste your PCPartPicker parts list, list rough components, or add any swaps you are considering..."
               ></textarea>
             </div>
           </div>
@@ -299,11 +397,13 @@ function render(): void {
             Submit Build Request
           </button>
         </div>
-      </form>
+        </form>
+      </div>
     </main>
 
     <footer class="site-footer">
-      <p>&copy; ${new Date().getFullYear()} Osmo Builds. All rights reserved.</p>
+      <p>&copy; ${new Date().getFullYear()} OsmoBuilds. All rights reserved.</p>
+      <a href="${instagramUrl}" target="_blank" rel="noreferrer">@osmobuilds on Instagram</a>
     </footer>
   `;
 
@@ -368,9 +468,6 @@ function validateForm(): string[] {
 
   if (!state.name.trim()) errors.push('Name is required');
   if (!state.contact.trim()) errors.push('Phone number or email is required');
-  if (!state.pcPartPickerListUrl.trim() && !state.pcPartPickerListNotes.trim()) {
-    errors.push('Please add a PCPartPicker list link or paste your parts list');
-  }
   if (state.useCases.length === 0) errors.push('Please select at least one use case');
   if (!state.os) errors.push('Please select an operating system');
 
@@ -411,15 +508,17 @@ function buildEmailBody(): string {
   if (state.budget) body += `Budget: ${state.budget}\n`;
   body += `\n`;
 
-  body += `PCPARTPICKER LIST\n`;
-  body += `${'─'.repeat(30)}\n`;
-  if (state.pcPartPickerListUrl) {
-    body += `List Link: ${state.pcPartPickerListUrl}\n`;
+  if (state.pcPartPickerListUrl || state.pcPartPickerListNotes) {
+    body += `PCPARTPICKER LIST\n`;
+    body += `${'─'.repeat(30)}\n`;
+    if (state.pcPartPickerListUrl) {
+      body += `List Link: ${state.pcPartPickerListUrl}\n`;
+    }
+    if (state.pcPartPickerListNotes) {
+      body += `\nPasted List / Notes:\n${state.pcPartPickerListNotes}\n`;
+    }
+    body += `\n`;
   }
-  if (state.pcPartPickerListNotes) {
-    body += `\nPasted List / Notes:\n${state.pcPartPickerListNotes}\n`;
-  }
-  body += `\n`;
 
   if (state.budget) {
     body += `QUOTE NOTE\n`;
@@ -458,6 +557,59 @@ function buildEmailBody(): string {
   return body;
 }
 
+function buildRequestPayload(): Record<string, unknown> {
+  const formData = {
+    name: state.name,
+    contact: state.contact,
+    budget: state.budget || null,
+    pcPartPickerListUrl: state.pcPartPickerListUrl || null,
+    pcPartPickerListNotes: state.pcPartPickerListNotes || null,
+    useCases: state.useCases,
+    useCaseOther: state.useCaseOther || null,
+    os: state.os,
+    osOther: state.osOther || null,
+    linuxDistro: state.linuxDistro || null,
+    rgbPreferred: state.rgbPreferred || null,
+    caseColor: state.caseColor || null,
+    specialRequests: state.specialRequests || null,
+    questions: state.questions || null,
+    howHeard: state.howHeard || null,
+    howHeardOther: state.howHeardOther || null,
+    emailBody: buildEmailBody(),
+  };
+
+  return {
+    customer_name: state.name.trim(),
+    contact: state.contact.trim(),
+    budget: state.budget.trim() || null,
+    pcpartpicker_list_url: state.pcPartPickerListUrl.trim() || null,
+    pcpartpicker_list_notes: state.pcPartPickerListNotes.trim() || null,
+    form_data: formData,
+  };
+}
+
+async function submitBuildRequest(): Promise<void> {
+  if (!supabaseUrl || !supabasePublishableKey) {
+    throw new Error('Supabase environment variables are missing');
+  }
+
+  const res = await fetch(`${supabaseUrl}/rest/v1/build_requests`, {
+    method: 'POST',
+    headers: {
+      apikey: supabasePublishableKey,
+      Authorization: `Bearer ${supabasePublishableKey}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify(buildRequestPayload()),
+  });
+
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(message || 'Failed to submit build request');
+  }
+}
+
 async function handleSubmit(e: Event): Promise<void> {
   e.preventDefault();
   if (isSubmitting) return;
@@ -468,9 +620,6 @@ async function handleSubmit(e: Event): Promise<void> {
   if (errors.length > 0) {
     if (!state.name.trim()) showFieldError('field-name', 'Name is required');
     if (!state.contact.trim()) showFieldError('field-contact', 'Phone number or email is required');
-    if (!state.pcPartPickerListUrl.trim() && !state.pcPartPickerListNotes.trim()) {
-      showFieldError('field-pcpartpicker-url', 'Add a PCPartPicker list link or paste your parts list');
-    }
 
     showToast('error', 'Please fix the errors', errors.join('. '));
     return;
@@ -481,18 +630,13 @@ async function handleSubmit(e: Event): Promise<void> {
   btn.disabled = true;
   btn.innerHTML = `<span class="spinner"></span> Sending…`;
 
-  const emailBody = buildEmailBody();
-  const subject = `New PC Build Request from ${state.name}`;
-
   try {
-    const mailtoLink = `mailto:osmoprebuilts@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
-    window.location.href = mailtoLink;
+    await submitBuildRequest();
 
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    showToast('success', 'Build request prepared!', 'Your email client should have opened with the order details. If it didn\'t, please copy the details and email osmoprebuilts@gmail.com directly.');
-  } catch {
-    showToast('error', 'Something went wrong', 'Please try again or email osmoprebuilts@gmail.com directly.');
+    showToast('success', 'Build request submitted!', 'Your request was saved. I will review the details and follow up with a quote.');
+  } catch (err) {
+    console.error('Failed to submit build request:', err);
+    showToast('error', 'Submission failed', 'Please try again or email osmoprebuilts@gmail.com directly.');
   } finally {
     isSubmitting = false;
     btn.disabled = false;
