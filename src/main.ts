@@ -434,21 +434,28 @@ function renderInstagramFeedStatus(feed: HTMLElement, message: string): void {
 }
 
 function createInstagramCard(post: InstagramPost, index: number): HTMLElement {
-  const card = document.createElement('article');
+  const card = document.createElement(post.permalink ? 'a' : 'article');
   card.className = `build-card build-card-${index % 2 === 0 ? 'blue' : 'platinum'}`;
+
+  if (post.permalink) {
+    const linkCard = card as HTMLAnchorElement;
+    linkCard.href = post.permalink;
+    linkCard.target = '_blank';
+    linkCard.rel = 'noreferrer';
+    linkCard.setAttribute('aria-label', `Open ${formatInstagramDate(post.timestamp)} OsmoBuilds post on Instagram`);
+  }
 
   const mediaShell = document.createElement('div');
   mediaShell.className = 'instagram-media-shell';
 
   if (post.mediaType === 'VIDEO' && post.mediaUrl) {
-    const video = document.createElement('video');
-    video.controls = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    video.poster = post.previewUrl;
-    video.src = post.mediaUrl;
-    video.setAttribute('aria-label', post.caption || 'OsmoBuilds Instagram video');
-    mediaShell.appendChild(video);
+    const videoPreview = document.createElement('video');
+    videoPreview.playsInline = true;
+    videoPreview.preload = 'metadata';
+    videoPreview.poster = post.previewUrl;
+    videoPreview.src = post.mediaUrl;
+    videoPreview.setAttribute('aria-hidden', 'true');
+    mediaShell.appendChild(videoPreview);
   } else {
     const image = document.createElement('img');
     image.src = post.previewUrl;
