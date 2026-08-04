@@ -94,8 +94,9 @@ function render(): void {
     <main id="top">
       <section class="hero-section" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="hero-kicker">custom PCs</p>
-          <h1 id="hero-title">osmo<span>builds</span></h1>
+          <div class="hero-title-typewriter">
+            <h1 id="hero-title">osmo<span>builds</span></h1>
+          </div>
           <p class="hero-subtitle">Custom gaming, school, streaming, and workstation PCs with clear quoting and clean assembly.</p>
           <div class="hero-actions">
             <a class="primary-link" href="#build-request">Request a build</a>

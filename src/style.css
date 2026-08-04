@@ -238,27 +238,33 @@ main {
 .hero-copy {
   max-width: 43rem;
   min-width: 0;
-}
-
-.hero-kicker {
-  display: inline-flex;
-  margin-bottom: var(--space-lg);
-  padding: 0.35rem 0.65rem;
-  color: var(--platinum);
-  background: rgb(20 70 160 / 0.2);
-  border: 1px solid rgb(20 70 160 / 0.55);
-  border-radius: var(--radius-md);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
+  container-type: inline-size;
 }
 
 .hero-section h1 {
-  max-width: 11ch;
-  font-size: clamp(3.6rem, 9vw, 7rem);
-  line-height: 0.9;
+  display: inline-block;
+  box-sizing: content-box;
+  width: 0;
+  max-width: 10ch;
+  overflow: hidden;
+  border-right: 0.06em solid var(--primary);
+  font-family: var(--font-mono);
+  font-size: inherit;
+  line-height: inherit;
   letter-spacing: 0;
-  text-wrap: balance;
+  white-space: nowrap;
+  animation:
+    hero-typing 2s steps(10, end) forwards,
+    hero-caret-blink 750ms step-end infinite;
+}
+
+.hero-title-typewriter {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  font-size: clamp(3rem, 15cqi, 6rem);
+  line-height: 0.9;
+  white-space: nowrap;
 }
 
 .hero-section h1 span {
@@ -959,6 +965,16 @@ html.motion-ready .reveal-on-scroll.is-visible {
   to { transform: rotate(360deg); }
 }
 
+@keyframes hero-caret-blink {
+  from, to { border-color: transparent; }
+  50% { border-color: var(--primary); }
+}
+
+@keyframes hero-typing {
+  from { width: 0; }
+  to { width: 10ch; }
+}
+
 /* ── Toast / Success State ── */
 .toast {
   position: fixed;
@@ -1180,7 +1196,6 @@ html.motion-ready .reveal-on-scroll.is-visible {
 
   .hero-section h1 {
     max-width: 100%;
-    font-size: clamp(2.25rem, 11vw, 2.85rem);
     letter-spacing: 0;
     white-space: nowrap;
   }
@@ -1260,6 +1275,12 @@ html.motion-ready .reveal-on-scroll.is-visible {
 
 /* ── Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
+  .hero-section h1 {
+    width: 10ch;
+    border-right-color: transparent;
+    animation: none;
+  }
+
   html.motion-ready .reveal-on-scroll,
   html.motion-ready .reveal-on-scroll.is-visible,
   .toast,
