@@ -19,31 +19,14 @@ const contactEmail = 'osmoprebuilts@gmail.com';
 const contactPhone = '925 394 8715';
 const contactPhoneHref = 'tel:+19253948715';
 
-const pastBuilds = [
-  {
-    name: 'Blue airflow build',
-    tag: 'Instagram preview',
-    description: 'A direct in-page look at the OsmoBuilds feed.',
-    url: 'https://www.instagram.com/p/DbH8OMOlAiE/',
-    tone: 'blue',
-  },
-  {
-    name: 'Recent custom build',
-    tag: 'Instagram preview',
-    description: 'A direct in-page look at the OsmoBuilds feed.',
-    url: 'https://www.instagram.com/p/DbH7gRgFHu6/',
-    tone: 'platinum',
-  },
-];
-
-declare global {
-  interface Window {
-    instgrm?: {
-      Embeds?: {
-        process: () => void;
-      };
-    };
-  }
+interface InstagramPost {
+  id: string;
+  caption: string;
+  mediaType: 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM';
+  mediaUrl: string;
+  previewUrl: string;
+  permalink: string;
+  timestamp: string;
 }
 
 interface FormState {
@@ -150,28 +133,12 @@ function render(): void {
       <section class="past-builds-section" id="past-builds" aria-labelledby="past-builds-title">
         <div class="stacked-section-header">
           <h2 id="past-builds-title">Past builds from Instagram</h2>
-          
         </div>
-        <div class="build-showcase-grid">
-          ${pastBuilds.map(build => `
-            <article class="build-card build-card-${build.tone}">
-              <div class="build-card-copy">
-                <span>${build.tag}</span>
-                <h3>${build.name}</h3>
-                <p>${build.description}</p>
-              </div>
-              <div class="instagram-embed-shell">
-                <blockquote
-                  class="instagram-media"
-                  data-instgrm-permalink="${build.url}"
-                  data-instgrm-version="14"
-                >
-                  <a href="${build.url}" target="_blank" rel="noreferrer">Open this OsmoBuilds post on Instagram</a>
-                </blockquote>
-              </div>
-              <a class="embed-fallback-link" href="${build.url}" target="_blank" rel="noreferrer">Open on Instagram</a>
-            </article>
-          `).join('')}
+        <div class="build-showcase-grid" id="instagram-feed" aria-live="polite" aria-busy="true">
+          <article class="build-card instagram-feed-status">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Loading recent builds...</p>
+          </article>
         </div>
       </section>
 
@@ -426,29 +393,97 @@ function render(): void {
   `;
 
   bindEvents();
-  loadInstagramEmbeds();
   setupScrollAnimations();
+  void loadInstagramFeed();
 }
 
-function loadInstagramEmbeds(): void {
-  const processEmbeds = () => window.instgrm?.Embeds?.process();
+async function loadInstagramFeed(): Promise<void> {
+  const feed = document.getElementById('instagram-feed');
+  if (!feed) return;
 
-  if (window.instgrm?.Embeds) {
-    processEmbeds();
-    return;
+  try {
+    const response = await fetch('/api/instagram', { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Instagram feed request failed');
+
+    const payload = await response.json() as { posts?: InstagramPost[] };
+    const posts = Array.isArray(payload.posts) ? payload.posts : [];
+
+    if (posts.length === 0) {
+      renderInstagramFeedStatus(feed, 'No Instagram builds are available yet.');
+      return;
+    }
+
+    feed.replaceChildren(...posts.map(createInstagramCard));
+    feed.setAttribute('aria-busy', 'false');
+  } catch (error) {
+    console.error('Failed to load Instagram feed:', error);
+    renderInstagramFeedStatus(feed, 'Recent builds could not be loaded right now.');
+  }
+}
+
+function renderInstagramFeedStatus(feed: HTMLElement, message: string): void {
+  const status = document.createElement('article');
+  status.className = 'build-card instagram-feed-status';
+
+  const text = document.createElement('p');
+  text.textContent = message;
+  status.appendChild(text);
+
+  feed.replaceChildren(status);
+  feed.setAttribute('aria-busy', 'false');
+}
+
+function createInstagramCard(post: InstagramPost, index: number): HTMLElement {
+  const card = document.createElement('article');
+  card.className = `build-card build-card-${index % 2 === 0 ? 'blue' : 'platinum'}`;
+
+  const mediaShell = document.createElement('div');
+  mediaShell.className = 'instagram-media-shell';
+
+  if (post.mediaType === 'VIDEO' && post.mediaUrl) {
+    const video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.poster = post.previewUrl;
+    video.src = post.mediaUrl;
+    video.setAttribute('aria-label', post.caption || 'OsmoBuilds Instagram video');
+    mediaShell.appendChild(video);
+  } else {
+    const image = document.createElement('img');
+    image.src = post.previewUrl;
+    image.alt = post.caption || 'Custom PC built by OsmoBuilds';
+    image.loading = index < 2 ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    mediaShell.appendChild(image);
   }
 
-  const existingScript = document.querySelector<HTMLScriptElement>('script[src="https://www.instagram.com/embed.js"]');
-  if (existingScript) {
-    existingScript.addEventListener('load', processEmbeds, { once: true });
-    return;
-  }
+  const copy = document.createElement('div');
+  copy.className = 'build-card-copy';
 
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://www.instagram.com/embed.js';
-  script.addEventListener('load', processEmbeds, { once: true });
-  document.body.appendChild(script);
+  const tag = document.createElement('span');
+  tag.textContent = post.mediaType === 'VIDEO' ? 'Reel' : post.mediaType === 'CAROUSEL_ALBUM' ? 'Build gallery' : 'Build photo';
+
+  const title = document.createElement('h3');
+  title.textContent = formatInstagramDate(post.timestamp);
+
+  const caption = document.createElement('p');
+  caption.textContent = post.caption || 'A recent custom PC from OsmoBuilds.';
+
+  copy.append(tag, title, caption);
+  card.append(mediaShell, copy);
+  return card;
+}
+
+function formatInstagramDate(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return 'Recent OsmoBuilds project';
+
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date);
 }
 
 function setupScrollAnimations(): void {
